@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app import models  # noqa: F401  (registers the tables)
 from app.config import settings
 from app.database import Base, engine
-from app.routers import auth, users
+from app.routers import auth, connections, posts, users
 
 Base.metadata.create_all(bind=engine)
 
@@ -24,7 +24,8 @@ app.add_middleware(
 
 app.include_router(auth.router)
 app.include_router(users.router)
-
+app.include_router(posts.router)
+app.include_router(connections.router)
 
 @app.get("/", tags=["Health"], summary="API status check")
 def root():
