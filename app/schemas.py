@@ -67,3 +67,52 @@ model_config = ConfigDict(from_attributes=True)
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
+class PostCreate(BaseModel):
+    post_type: str = Field(default="idea", max_length=30)
+    title: str = Field(min_length=3, max_length=150)
+    content: str = Field(min_length=10)
+    roles_needed: str | None = Field(default=None, max_length=200)
+
+
+class PostUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=3, max_length=150)
+    content: str | None = Field(default=None, min_length=10)
+    roles_needed: str | None = Field(default=None, max_length=200)
+    status: str | None = Field(default=None, max_length=20)
+
+
+class PostOut(BaseModel):
+    id: int
+    author_id: int
+    post_type: str
+    title: str
+    content: str
+    roles_needed: str | None = None
+    status: str
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ConnectionCreate(BaseModel):
+    receiver_id: int
+    post_id: int | None = None
+    message: str | None = Field(default=None, max_length=500)
+
+
+class ConnectionRespond(BaseModel):
+    status: str = Field(pattern="^(accepted|rejected)$")
+
+
+class ConnectionOut(BaseModel):
+    id: int
+    requester_id: int
+    receiver_id: int
+    post_id: int | None = None
+    message: str | None = None
+    status: str
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
