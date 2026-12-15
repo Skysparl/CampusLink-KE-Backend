@@ -1,6 +1,5 @@
 from tests.test_helpers import register_and_login
 
-
 def test_connection_request_and_response_flow(client):
     author_id, author_headers = register_and_login(client, "lead@students.strathmore.ac.ke", "Kevin Kamau", "Strathmore")
     applicant_id, applicant_headers = register_and_login(client, "dev@students.jkuat.ac.ke", "Mercy Njeri", "JKUAT")
