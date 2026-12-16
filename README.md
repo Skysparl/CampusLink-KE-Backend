@@ -1,7 +1,5 @@
 # CampusLink-KE Backend API
 
-![Backend CI](https://github.com)
-
 **CampusLink-KE** is a campus-exclusive social networking platform built for Kenyan university students. Students create verified profiles (with automatic verification for `.ac.ke` institutional emails), share project and startup ideas, find teammates, join campus communities, and discover verified internships, industrial attachments, hackathons, and scholarships.
 
 ---
