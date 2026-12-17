@@ -1,16 +1,42 @@
 from datetime import datetime
+import re
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import AliasChoices, BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
 class UserRegister(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8)
-    full_name: str = Field(min_length=2, max_length=120)
+    full_name: str = Field(
+        min_length=2,
+        max_length=120,
+        validation_alias=AliasChoices("full_name", "fullName"),
+    )
     school: str | None = Field(default=None, max_length=150)
     course: str | None = Field(default=None, max_length=150)
-    field_of_study: str | None = Field(default=None, max_length=80)
-    year_of_study: int | None = Field(default=None, ge=1, le=8)
+    field_of_study: str | None = Field(
+        default=None,
+        max_length=150,
+        validation_alias=AliasChoices("field_of_study", "fieldOfStudy"),
+    ) 
+    year_of_study: int | None = Field(
+        default=None,
+        ge=1,
+        le=8,
+        validation_alias=AliasChoices("year_of_study", "yearOfStudy"),
+    )
+    skills: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("skills", "fieldOfStudy"),
+    )
+
+    @field_validator("year_of_study", mode="before")
+    @classmethod
+    def parse_year_of_study(cls, value):
+        if isinstance(value, str):
+            digits = re.sub(r"\D", "", value)
+            return int(digits) if digits else None
+        return value
 
     @field_validator("password")
     @classmethod
@@ -33,6 +59,7 @@ class UserRegister(BaseModel):
             }
         }
     )
+
 
 
 class UserLogin(BaseModel):
