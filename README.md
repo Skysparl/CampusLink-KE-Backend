@@ -12,6 +12,8 @@
 - **Live ReDoc API Reference:** [https://onrender.com](https://onrender.com)
 - **Frontend Repository:** [CampusLink-KE-Frontend](https://github.com)
 - **Database Schema Diagram:** [`docs/Database-schema.png`](docs/Database-schema.png)
+- 
+  **Pitch Slides:** [CampusLink KE Pitch Slides](https://docs.google.com/presentation/d/1-4CV6i66oW28nhXLYLIOdXUimhLm8ZEvpx8hgbBXzSg/edit?usp=sharing)
 
 > **Note:** Hosted on Render's free tier—if the service has been idle for 15+ minutes, the first request may take ~30–50 seconds to wake up.
 
