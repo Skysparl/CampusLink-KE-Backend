@@ -14,6 +14,7 @@ class UserRegister(BaseModel):
     )
     school: str | None = Field(default=None, max_length=150)
     course: str | None = Field(default=None, max_length=150)
+ fix/camelcase-register-alias
     year_of_study: int | None = Field(
         default=None,
         ge=1,
@@ -32,6 +33,10 @@ class UserRegister(BaseModel):
             digits = re.sub(r"\D", "", value)
             return int(digits) if digits else None
         return value
+      
+    field_of_study: str | None = Field(default=None, max_length=80)
+    year_of_study: int | None = Field(default=None, ge=1, le=8)
+main
 
     @field_validator("password")
     @classmethod
@@ -77,18 +82,56 @@ class UserOut(BaseModel):
     role: str
     school: str | None = None
     course: str | None = None
+    field_of_study: str | None = None
     year_of_study: int | None = None
     skills: str | None = None
     looking_for: str | None = None
     is_active: bool
     created_at: datetime
 
-model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True)
+
+
+class UserUpdate(BaseModel):
+    """Fields a student may change. Email, role and status are deliberately left out."""
+
+    full_name: str = Field(default=None, min_length=2, max_length=120)
+    school: str | None = Field(default=None, max_length=150)
+    course: str | None = Field(default=None, max_length=150)
+    field_of_study: str | None = Field(default=None, max_length=80)
+    year_of_study: int | None = Field(default=None, ge=1, le=8)
+    skills: str | None = Field(default=None, max_length=1000)
+    looking_for: str | None = Field(default=None, max_length=50)
+
+
+class UserPublic(BaseModel):
+    id: int
+    full_name: str
+    school: str | None = None
+    course: str | None = None
+    field_of_study: str | None = None
+    year_of_study: int | None = None
+    skills: str | None = None
+    looking_for: str | None = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class UserListResponse(BaseModel):
+    items: list[UserPublic]
+    total: int
+    limit: int
+    offset: int
+    page: int
+    total_pages: int
+    has_next: bool
+    has_previous: bool
 
 
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
 
 class PostCreate(BaseModel):
     post_type: str = Field(default="idea", max_length=30)
@@ -138,11 +181,13 @@ class ConnectionOut(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+
 class CommunityCreate(BaseModel):
     name: str = Field(min_length=3, max_length=120)
     school: str = Field(default="National", max_length=120)
     category: str = Field(min_length=2, max_length=60)
     description: str | None = None
+
 
 class CommunityOut(BaseModel):
     id: int
@@ -155,6 +200,7 @@ class CommunityOut(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+
 class CommunityMemberOut(BaseModel):
     id: int
     user_id: int
@@ -164,6 +210,7 @@ class CommunityMemberOut(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+
 class OpportunityCreate(BaseModel):
     title: str = Field(min_length=3, max_length=200)
     organization: str = Field(min_length=2, max_length=150)
@@ -171,6 +218,7 @@ class OpportunityCreate(BaseModel):
     location: str = Field(default="Nairobi / Remote", max_length=120)
     application_url: str = Field(max_length=500)
     deadline: datetime
+
 
 class OpportunityOut(BaseModel):
     id: int
@@ -185,6 +233,3 @@ class OpportunityOut(BaseModel):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
-
-
-

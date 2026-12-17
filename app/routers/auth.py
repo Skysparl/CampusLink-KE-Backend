@@ -49,6 +49,7 @@ def register(data: UserRegister, db: Session = Depends(get_db)):
         full_name=data.full_name,
         school=data.school,
         course=data.course,
+        field_of_study=data.field_of_study,
         year_of_study=data.year_of_study,
     )
     db.add(user)

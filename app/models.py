@@ -20,6 +20,7 @@ class User(Base):
     role: Mapped[str] = mapped_column(String(20), default="student")
     school: Mapped[str | None] = mapped_column(String(150), default=None)
     course: Mapped[str | None] = mapped_column(String(150), default=None)
+    field_of_study: Mapped[str | None] = mapped_column(String(80), default=None)
     year_of_study: Mapped[int | None] = mapped_column(default=None)
     skills: Mapped[str | None] = mapped_column(Text, default=None)
     looking_for: Mapped[str | None] = mapped_column(String(50), default=None)
