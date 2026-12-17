@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.dependencies import get_current_user
 from app.models import User
-from app.schemas import UserListResponse, UserOut, UserPublic
+from app.schemas import UserListResponse, UserOut, UserPublic, UserUpdate
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -19,6 +19,24 @@ router = APIRouter(prefix="/users", tags=["Users"])
     responses={401: {"description": "Missing, invalid or expired token"}},
 )
 def read_me(current_user: User = Depends(get_current_user)):
+    return current_user
+
+
+@router.patch(
+    "/me",
+    response_model=UserOut,
+    summary="Update the logged-in user's profile",
+    responses={401: {"description": "Missing, invalid or expired token"}},
+)
+def update_me(
+    payload: UserUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    for field, value in payload.model_dump(exclude_unset=True).items():
+        setattr(current_user, field, value)
+    db.commit()
+    db.refresh(current_user)
     return current_user
 
 

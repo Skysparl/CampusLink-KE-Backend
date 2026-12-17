@@ -18,7 +18,7 @@ CARD_FIELDS = {
     "id",
     "full_name",
     "school",
-    "course",
+    "course", "field_of_study",
     "year_of_study",
     "skills",
     "looking_for",

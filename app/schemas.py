@@ -9,6 +9,7 @@ class UserRegister(BaseModel):
     full_name: str = Field(min_length=2, max_length=120)
     school: str | None = Field(default=None, max_length=150)
     course: str | None = Field(default=None, max_length=150)
+    field_of_study: str | None = Field(default=None, max_length=80)
     year_of_study: int | None = Field(default=None, ge=1, le=8)
 
     @field_validator("password")
@@ -55,6 +56,7 @@ class UserOut(BaseModel):
     role: str
     school: str | None = None
     course: str | None = None
+    field_of_study: str | None = None
     year_of_study: int | None = None
     skills: str | None = None
     looking_for: str | None = None
@@ -64,11 +66,24 @@ class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class UserUpdate(BaseModel):
+    """Fields a student may change. Email, role and status are deliberately left out."""
+
+    full_name: str = Field(default=None, min_length=2, max_length=120)
+    school: str | None = Field(default=None, max_length=150)
+    course: str | None = Field(default=None, max_length=150)
+    field_of_study: str | None = Field(default=None, max_length=80)
+    year_of_study: int | None = Field(default=None, ge=1, le=8)
+    skills: str | None = Field(default=None, max_length=1000)
+    looking_for: str | None = Field(default=None, max_length=50)
+
+
 class UserPublic(BaseModel):
     id: int
     full_name: str
     school: str | None = None
     course: str | None = None
+    field_of_study: str | None = None
     year_of_study: int | None = None
     skills: str | None = None
     looking_for: str | None = None
