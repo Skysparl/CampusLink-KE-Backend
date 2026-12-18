@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_admin
 from app.models import Opportunity, User
 from app.schemas import OpportunityCreate, OpportunityOut
 from app.services.scraper import MOCK_SCRAPED_OPPORTUNITIES, fetch_kenyan_campus_opportunities
@@ -52,7 +52,8 @@ def create_opportunity(
 
     opp = Opportunity(
         **payload.model_dump(),
-        is_verified=current_user.email.lower().endswith(".ac.ke"),
+        # Email ownership is never checked, so a posted opportunity starts unverified.
+        is_verified=False,
         posted_by=current_user.id,
     )
     db.add(opp)
@@ -64,7 +65,7 @@ def create_opportunity(
 def verify_opportunity(
     opportunity_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin: User = Depends(require_admin),
 ):
     opp = db.query(Opportunity).filter(Opportunity.id == opportunity_id).first()
     if not opp:
@@ -79,7 +80,7 @@ def verify_opportunity(
 def scrape_opportunities(
     source_url: str | None = Query(default=None),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin: User = Depends(require_admin),
 ):
     scraped = fetch_kenyan_campus_opportunities(source_url=source_url)
     saved = []
@@ -90,7 +91,7 @@ def scrape_opportunities(
             saved.append(existing)
             continue
 
-        opp = Opportunity(**item, posted_by=current_user.id)
+        opp = Opportunity(**item, posted_by=admin.id)
         db.add(opp)
         db.commit()
         db.refresh(opp)

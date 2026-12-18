@@ -2,7 +2,7 @@ from app.services.scraper import parse_opportunities_html
 from tests.test_helpers import register_and_login
 
 
-def test_create_filter_and_verify_opportunity(client):
+def test_create_filter_and_verify_opportunity(client, admin, auth_headers):
     _, campus_headers = register_and_login(
         client, "amina@students.jkuat.ac.ke", "Amina Wanjiku", "JKUAT"
     )
@@ -10,7 +10,7 @@ def test_create_filter_and_verify_opportunity(client):
         client, "kevin.kamau@gmail.com", "Kevin Kamau", "Strathmore"
     )
 
-    # .ac.ke poster -> auto-verified
+    # Nobody is verified just for their email domain
     auto_res = client.post(
         "/opportunities/",
         json={
@@ -24,9 +24,9 @@ def test_create_filter_and_verify_opportunity(client):
         headers=campus_headers,
     )
     assert auto_res.status_code == 201
-    assert auto_res.json()["is_verified"] is True
+    assert auto_res.json()["is_verified"] is False
 
-    # Non-.ac.ke poster -> unverified until PATCH /verify
+    # Unverified until an admin calls PATCH /verify
     unverified_res = client.post(
         "/opportunities/",
         json={
@@ -46,18 +46,26 @@ def test_create_filter_and_verify_opportunity(client):
     # Filter verified_only=true
     verified_list = client.get("/opportunities/", params={"verified_only": True})
     assert verified_list.status_code == 200
-    assert len(verified_list.json()) == 1
+    assert len(verified_list.json()) == 0
 
-    # Verify the second opportunity
-    verify_res = client.patch(f"/opportunities/{opp_id}/verify", headers=campus_headers)
+    # A normal student cannot verify
+    assert client.patch(f"/opportunities/{opp_id}/verify", headers=campus_headers).status_code == 403
+
+    # An admin can
+    verify_res = client.patch(f"/opportunities/{opp_id}/verify", headers=auth_headers(admin))
     assert verify_res.status_code == 200
     assert verify_res.json()["is_verified"] is True
 
 
-def test_scrape_endpoint_imports_and_deduplicates(client):
+def test_scrape_is_admin_only(client):
     _, headers = register_and_login(
         client, "mercy@students.strathmore.ac.ke", "Mercy Njeri", "Strathmore"
     )
+    assert client.post("/opportunities/scrape", headers=headers).status_code == 403
+
+
+def test_scrape_endpoint_imports_and_deduplicates(client, admin, auth_headers):
+    headers = auth_headers(admin)
 
     first_run = client.post("/opportunities/scrape", headers=headers)
     assert first_run.status_code == 200
