@@ -10,7 +10,7 @@
 - **Live Public Backend API:** [https://campuslink-ke-backend.onrender.com](https://campuslink-ke-backend.onrender.com)
 - **Live Interactive API Docs (Swagger UI):** [https://onrender.com](https://onrender.com)
 - **Live ReDoc API Reference:** [https://onrender.com](https://onrender.com)
-- **Frontend Repository:** [CampusLink-KE-Frontend](https://github.com)
+- **Frontend Repository:** https://github.com/Skysparl/CampusLink-KE-Frontend
 - **Database Schema Diagram:** [`docs/Database-schema.png`](docs/Database-schema.png)
 - 
   **Pitch Slides:** [CampusLink KE Pitch Slides](https://docs.google.com/presentation/d/1-4CV6i66oW28nhXLYLIOdXUimhLm8ZEvpx8hgbBXzSg/edit?usp=sharing)
