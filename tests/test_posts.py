@@ -69,3 +69,16 @@ def test_posts_mock_mode(client, monkeypatch):
     assert len(data) >= 1
     assert "JKUAT AgriTech" in data[0]["title"]
 
+
+
+def test_posts_include_author_name_and_school(client, student, auth_headers):
+    created = client.post(
+        "/posts/",
+        headers=auth_headers(student),
+        json={"post_type": "idea", "title": "Campus app", "content": "A long enough description"},
+    )
+    assert created.json()["author_name"] == student.full_name
+
+    listed = client.get("/posts/").json()
+    assert listed[0]["author_name"] == student.full_name
+    assert "author_school" in listed[0]

@@ -15,6 +15,21 @@ def _use_mock() -> bool:
     return os.getenv("USE_MOCK_DATA", "false").lower() == "true"
 
 
+def _with_authors(db: Session, posts: list[Post]) -> list[PostOut]:
+    """Attach each author's name and school, using one query for all of them."""
+    ids = {p.author_id for p in posts}
+    authors = {u.id: u for u in db.query(User).filter(User.id.in_(ids)).all()} if ids else {}
+    out = []
+    for p in posts:
+        item = PostOut.model_validate(p)
+        author = authors.get(p.author_id)
+        if author:
+            item.author_name = author.full_name
+            item.author_school = author.school
+        out.append(item)
+    return out
+
+
 @router.get("/", response_model=list[PostOut], summary="List campus ideas and teammate posts")
 def list_posts(
     post_type: str | None = Query(default=None, description="Filter by idea, teammate_request, or discussion"),
@@ -40,7 +55,7 @@ def list_posts(
         query = query.filter(Post.post_type == post_type)
     if status_filter:
         query = query.filter(Post.status == status_filter)
-    return query.order_by(Post.created_at.desc()).all()
+    return _with_authors(db, query.order_by(Post.created_at.desc()).all())
 
 
 @router.post("/", response_model=PostOut, status_code=status.HTTP_201_CREATED, summary="Create a new post")
@@ -59,7 +74,7 @@ def create_post(
     db.add(post)
     db.commit()
     db.refresh(post)
-    return post
+    return _with_authors(db, [post])[0]
 
 
 @router.get("/{post_id}", response_model=PostOut, summary="Get a single post by ID")
@@ -67,7 +82,7 @@ def get_post(post_id: int, db: Session = Depends(get_db)):
     post = db.query(Post).filter(Post.id == post_id).first()
     if not post:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Post not found")
-    return post
+    return _with_authors(db, [post])[0]
 
 
 @router.patch("/{post_id}", response_model=PostOut, summary="Update your post")
@@ -88,7 +103,7 @@ def update_post(
 
     db.commit()
     db.refresh(post)
-    return post
+    return _with_authors(db, [post])[0]
 
 
 @router.delete("/{post_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Delete your post")
